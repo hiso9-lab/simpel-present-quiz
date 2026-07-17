@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Present Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --board:#1f3b32;
+    --board-dark:#173028;
+    --panel:#264a3d;
+    --chalk:#f5f1e6;
+    --chalk-dim:#cfd8ce;
+    --yellow:#e8c468;
+    --coral:#e2735a;
+    --blue:#7fb3d5;
+    --purple:#b39ddb;
+    --line: rgba(245,241,230,0.16);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 37px, var(--line) 38px),
+      radial-gradient(ellipse at 20% 0%, #234438 0%, var(--board) 55%, var(--board-dark) 100%);
+    color:var(--chalk);
+    font-family:'Poppins', sans-serif;
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:28px 16px 60px;
+  }
+  .wrap{width:100%;max-width:640px;}
+  .eng{font-family:'Kalam', cursive;}
+  .mono{font-family:'JetBrains Mono', monospace;}
+
+  .chalk-title{
+    font-family:'Kalam', cursive;
+    font-size:2.1rem;
+    color:var(--chalk);
+    text-align:center;
+    margin:0 0 4px;
+    text-shadow:0 0 14px rgba(245,241,230,0.25);
+  }
+  .subtitle{
+    text-align:center;
+    color:var(--chalk-dim);
+    font-size:.92rem;
+    margin-bottom:26px;
+  }
+
+  .card{
+    background:var(--panel);
+    border:1.5px dashed rgba(245,241,230,0.35);
+    border-radius:14px;
+    padding:26px 22px;
+    box-shadow:0 14px 30px rgba(0,0,0,0.35);
+  }
+
+  .badges{display:flex;gap:8px;justify-content:center;margin:18px 0 22px;flex-wrap:wrap;}
+  .badge{
+    font-size:.76rem; padding:6px 11px; border-radius:999px; font-weight:700;
+    display:flex; align-items:center; gap:6px;
+  }
+  .badge .dot{width:8px;height:8px;border-radius:50%;}
+  .badge.affirm{background:rgba(127,179,213,0.15); color:var(--blue); border:1px solid rgba(127,179,213,0.4);}
+  .badge.affirm .dot{background:var(--blue);}
+  .badge.neg{background:rgba(226,115,90,0.15); color:var(--coral); border:1px solid rgba(226,115,90,0.4);}
+  .badge.neg .dot{background:var(--coral);}
+  .badge.ques{background:rgba(232,196,104,0.15); color:var(--yellow); border:1px solid rgba(232,196,104,0.4);}
+  .badge.ques .dot{background:var(--yellow);}
+  .badge.tobe{background:rgba(179,157,219,0.15); color:var(--purple); border:1px solid rgba(179,157,219,0.4);}
+  .badge.tobe .dot{background:var(--purple);}
+
+  label{display:block; font-size:.95rem; margin-bottom:8px; color:var(--chalk-dim);}
+  input[type=text]{
+    width:100%;
+    padding:14px 16px;
+    border-radius:10px;
+    border:1.5px solid rgba(245,241,230,0.3);
+    background:rgba(255,255,255,0.06);
+    color:var(--chalk);
+    font-family:'Poppins', sans-serif;
+    font-size:1.05rem;
+    outline:none;
+    transition:border-color .2s;
+  }
+  input[type=text]:focus{border-color:var(--yellow);}
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    width:100%;
+    margin-top:18px;
+    padding:14px 18px;
+    border-radius:10px;
+    border:none;
+    background:var(--yellow);
+    color:#1f3b22;
+    font-weight:800;
+    font-size:1.02rem;
+    font-family:'Poppins', sans-serif;
+    cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover{transform:translateY(-2px); box-shadow:0 8px 18px rgba(232,196,104,0.35);}
+  .btn:disabled{opacity:.45; cursor:not-allowed; transform:none; box-shadow:none;}
+  .btn.ghost{
+    background:transparent; color:var(--chalk); border:1.5px dashed rgba(245,241,230,0.4);
+  }
+
+  .topbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:8px; flex-wrap:wrap;}
+  .pill{
+    background:rgba(255,255,255,0.08);
+    border-radius:999px;
+    padding:7px 13px;
+    font-size:.85rem;
+    display:flex; align-items:center; gap:6px;
+  }
+  .progress-track{
+    height:8px; background:rgba(255,255,255,0.1); border-radius:999px; overflow:hidden; margin-bottom:18px;
+  }
+  .progress-fill{height:100%; background:linear-gradient(90deg, var(--blue), var(--yellow)); border-radius:999px; transition:width .3s ease;}
+
+  .type-tag{
+    display:inline-block; font-size:.76rem; font-weight:700; padding:4px 10px; border-radius:999px; margin-bottom:12px;
+  }
+  .type-tag.affirm{background:rgba(127,179,213,0.18); color:var(--blue);}
+  .type-tag.neg{background:rgba(226,115,90,0.18); color:var(--coral);}
+  .type-tag.ques{background:rgba(232,196,104,0.18); color:var(--yellow);}
+  .type-tag.tobe{background:rgba(179,157,219,0.18); color:var(--purple);}
+
+  .question{
+    font-family:'Kalam', cursive;
+    font-size:1.5rem;
+    line-height:1.5;
+    margin:0 0 22px;
+    color:var(--chalk);
+  }
+  .options{display:grid; gap:12px;}
+  .opt{
+    font-family:'JetBrains Mono', monospace;
+    font-size:1.02rem;
+    padding:14px 16px;
+    border-radius:10px;
+    border:1.5px solid rgba(245,241,230,0.25);
+    background:rgba(255,255,255,0.04);
+    color:var(--chalk);
+    cursor:pointer;
+    transition:all .15s ease;
+    text-align:left;
+  }
+  .opt:hover{border-color:var(--yellow); background:rgba(232,196,104,0.08);}
+  .opt.correct{border-color:#7fd58f; background:rgba(127,213,143,0.18); color:#c9f5d1;}
+  .opt.wrong{border-color:var(--coral); background:rgba(226,115,90,0.18); color:#ffd2c6;}
+  .opt.disabled{cursor:default; pointer-events:none;}
+
+  .stamp-wrap{display:flex; justify-content:center; margin:6px 0 20px;}
+  .stamp{
+    width:150px; height:150px; border-radius:50%;
+    border:4px solid var(--coral);
+    transform:rotate(-8deg);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    color:var(--coral);
+    font-family:'Kalam', cursive;
+    box-shadow: inset 0 0 0 3px rgba(226,115,90,0.25);
+  }
+  .stamp .big{font-size:2.2rem; font-weight:700; line-height:1;}
+  .stamp .small{font-size:.8rem; margin-top:4px;}
+
+  .stat-row{display:flex; justify-content:space-between; gap:12px; margin:8px 0; padding:12px 14px; background:rgba(255,255,255,0.05); border-radius:10px;}
+  .stat-row .k{color:var(--chalk-dim); font-size:.9rem;}
+  .stat-row .v{font-family:'JetBrains Mono', monospace; font-weight:700;}
+
+  .lb-row{
+    display:flex; align-items:center; gap:12px;
+    padding:12px 14px; border-radius:10px; margin-bottom:8px;
+    background:rgba(255,255,255,0.05);
+  }
+  .lb-row.me{border:1.5px solid var(--yellow); background:rgba(232,196,104,0.1);}
+  .lb-rank{
+    width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-weight:900; font-family:'JetBrains Mono', monospace; font-size:.9rem;
+    background:rgba(255,255,255,0.08); flex-shrink:0;
+  }
+  .lb-rank.gold{background:var(--yellow); color:#1f3b22;}
+  .lb-rank.silver{background:#d7dbe0; color:#1f3b22;}
+  .lb-rank.bronze{background:#cd8a5c; color:#1f3b22;}
+  .lb-name{flex:1; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .lb-score{font-family:'JetBrains Mono', monospace; font-weight:700; color:var(--yellow); font-size:.9rem;}
+  .lb-time{font-family:'JetBrains Mono', monospace; color:var(--chalk-dim); font-size:.82rem; min-width:52px; text-align:right;}
+
+  .empty{text-align:center; color:var(--chalk-dim); padding:20px 0; font-size:.9rem;}
+  .footer-note{text-align:center; color:var(--chalk-dim); font-size:.76rem; margin-top:16px;}
+  .hidden{display:none !important;}
+  .btn-row{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;}
+  .btn-row .btn{margin-top:0;}
+
+  .review-card{
+    border-radius:10px; padding:16px; margin-bottom:12px;
+    background:rgba(255,255,255,0.05);
+    border-left:3px solid var(--coral);
+  }
+  .review-q{font-family:'Kalam', cursive; font-size:1.15rem; margin:0 0 10px;}
+  .review-line{font-family:'JetBrains Mono', monospace; font-size:.88rem; margin:4px 0;}
+  .review-line.bad{color:var(--coral);}
+  .review-line.good{color:#7fd58f;}
+  .review-explain{font-size:.86rem; color:var(--chalk-dim); margin-top:8px; line-height:1.5;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="chalk-title">Simple Present <span class="eng" style="color:var(--yellow)">Quiz</span></h1>
+  <p class="subtitle">30 random mixed questions — affirmative, negative, question, and to-be forms all shuffled together</p>
+
+  <div id="startScreen" class="card">
+    <label for="nameInput">Enter your name before you start</label>
+    <input type="text" id="nameInput" placeholder="e.g. Ahmed" maxlength="24" />
+    <button class="btn" id="startBtn" disabled>Start Quiz ▶</button>
+    <div id="lbPreviewWrap" style="margin-top:24px;">
+      <label style="margin-bottom:10px;">🏆 Leaderboard</label>
+      <div id="lbPreview"></div>
+    </div>
+  </div>
+
+  <div id="quizScreen" class="card hidden">
+    <div class="topbar">
+      <span class="pill">👤 <span id="qName"></span></span>
+      <span class="pill mono">⏱ <span id="timer">00:00</span></span>
+      <span class="pill mono"><span id="scoreLive">0</span>/30</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <p class="question" id="questionText"></p>
+    <div class="options" id="optionsWrap"></div>
+  </div>
+
+  <div id="resultScreen" class="card hidden">
+    <div class="stamp-wrap">
+      <div class="stamp">
+        <span class="big mono" id="resultScore">0/30</span>
+        <span class="small">SCORE</span>
+      </div>
+    </div>
+    <div class="stat-row"><span class="k">Name</span><span class="v" id="resName"></span></div>
+    <div class="stat-row"><span class="k">Time Taken</span><span class="v" id="resTime"></span></div>
+    <div class="stat-row"><span class="k">Current Rank</span><span class="v" id="resRank"></span></div>
+    <div class="btn-row">
+      <button class="btn" id="viewLbBtn">View Leaderboard 🏆</button>
+      <button class="btn ghost" id="reviewBtn">Review Mistakes ✏️</button>
+      <button class="btn ghost" id="retryBtn">Retry (New Questions)</button>
+    </div>
+  </div>
+
+  <div id="reviewScreen" class="card hidden">
+    <label style="margin-bottom:14px;">✏️ Your Mistakes</label>
+    <div id="reviewList"></div>
+    <div class="btn-row">
+      <button class="btn ghost" id="backFromReviewBtn">Back to Result</button>
+    </div>
+  </div>
+
+  <div id="lbScreen" class="card hidden">
+    <label style="margin-bottom:14px;">🏆 Full Leaderboard</label>
+    <div id="lbFull"></div>
+    <div class="btn-row">
+      <button class="btn ghost" id="backHomeBtn">Back to Home</button>
+    </div>
+    <p class="footer-note">Results are visible to every student using this link.</p>
+  </div>
+</div>
+
+<!-- Firebase (used for the shared leaderboard so it works on GitHub Pages) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+  // ⚠️ REPLACE THIS with YOUR OWN Firebase project config.
+  // Get it from: Firebase Console → Project settings → General → "Your apps" → SDK setup and configuration.
+  const firebaseConfig = {
+    apiKey: "AIzaSyC_pyY3s8cZfqcg0G00JQgLRPRuaDYqnDM",
+    authDomain: "simpel-present-quiz.firebaseapp.com",
+    databaseURL: "https://simpel-present-quiz-default-rtdb.firebaseio.com",
+    projectId: "simpel-present-quiz",
+    storageBucket: "simpel-present-quiz.firebasestorage.app",
+    messagingSenderId: "334555738950",
+    appId: "1:334555738950:web:1d0a5145df15aab50b2b47"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+</script>
+
+<script>
+const pools = {
+  affirm: [
+    {q:'She ___ (go) to school every day.', opts:['goes','go','going','gone'], a:0, correct:'goes'},
+    {q:'They ___ (play) football on weekends.', opts:['play','plays','playing','played'], a:0, correct:'play'},
+    {q:'He ___ (watch) TV every night.', opts:['watches','watch','watching','watched'], a:0, correct:'watches'},
+    {q:'I ___ (drink) coffee every morning.', opts:['drink','drinks','drinking','drank'], a:0, correct:'drink'},
+    {q:'My mother ___ (cook) dinner every evening.', opts:['cooks','cook','cooking','cooked'], a:0, correct:'cooks'},
+    {q:'We ___ (study) English on Mondays.', opts:['study','studies','studying','studied'], a:0, correct:'study'},
+    {q:'The sun ___ (rise) in the east.', opts:['rises','rise','rising','rose'], a:0, correct:'rises'},
+    {q:'Cats ___ (sleep) a lot.', opts:['sleep','sleeps','sleeping','slept'], a:0, correct:'sleep'},
+    {q:'My father ___ (drive) to work.', opts:['drives','drive','driving','drove'], a:0, correct:'drives'},
+    {q:'Birds ___ (fly) south in winter.', opts:['fly','flies','flying','flew'], a:0, correct:'fly'},
+    {q:'Our teacher ___ (explain) the lesson clearly.', opts:['explains','explain','explaining','explained'], a:0, correct:'explains'},
+    {q:'The dog ___ (bark) at strangers.', opts:['barks','bark','barking','barked'], a:0, correct:'barks'},
+    {q:'My friends ___ (visit) me on Fridays.', opts:['visit','visits','visiting','visited'], a:0, correct:'visit'},
+    {q:'Water ___ (boil) at 100 degrees Celsius.', opts:['boils','boil','boiling','boiled'], a:0, correct:'boils'},
+    {q:'The train ___ (leave) at 7 AM.', opts:['leaves','leave','leaving','left'], a:0, correct:'leaves'},
+  ],
+  neg: [
+    {q:"She ___ like vegetables.", opts:["doesn't","don't","isn't","not"], a:0, correct:"doesn't"},
+    {q:"They ___ live here.", opts:["don't","doesn't","isn't","aren't"], a:0, correct:"don't"},
+    {q:"He ___ speak French.", opts:["doesn't","don't","isn't","not"], a:0, correct:"doesn't"},
+    {q:"I ___ eat meat.", opts:["don't","doesn't","isn't","not"], a:0, correct:"don't"},
+    {q:"We ___ have a car.", opts:["don't","doesn't","isn't","not"], a:0, correct:"don't"},
+    {q:"It ___ rain much in summer here.", opts:["doesn't","don't","isn't","not"], a:0, correct:"doesn't"},
+    {q:"My sister ___ play tennis.", opts:["doesn't","don't","isn't","not"], a:0, correct:"doesn't"},
+    {q:"The children ___ go to school on Sunday.", opts:["don't","doesn't","isn't","not"], a:0, correct:"don't"},
+    {q:"My brother ___ like coffee.", opts:["doesn't","don't","isn't","not"], a:0, correct:"doesn't"},
+    {q:"You ___ need to worry.", opts:["don't","doesn't","isn't","not"], a:0, correct:"don't"},
+    {q:"My uncle ___ smoke.", opts:["doesn't","don't","isn't","not"], a:0, correct:"doesn't"},
+    {q:"The students ___ understand the question.", opts:["don't","doesn't","isn't","not"], a:0, correct:"don't"},
+    {q:"She ___ eat fast food.", opts:["doesn't","don't","isn't","not"], a:0, correct:"doesn't"},
+    {q:"We ___ watch horror movies.", opts:["don't","doesn't","isn't","not"], a:0, correct:"don't"},
+    {q:"He ___ drink tea.", opts:["doesn't","don't","isn't","not"], a:0, correct:"doesn't"},
+  ],
+  ques: [
+    {q:'___ she like pizza?', opts:['Does','Do','Is','Are'], a:0, correct:'Does'},
+    {q:'___ they play football?', opts:['Do','Does','Is','Are'], a:0, correct:'Do'},
+    {q:'___ he work here?', opts:['Does','Do','Is','Are'], a:0, correct:'Does'},
+    {q:'___ you speak English?', opts:['Do','Does','Is','Are'], a:0, correct:'Do'},
+    {q:'___ it rain a lot in your city?', opts:['Does','Do','Is','Are'], a:0, correct:'Does'},
+    {q:'___ your parents live near you?', opts:['Do','Does','Is','Are'], a:0, correct:'Do'},
+    {q:'___ your sister study medicine?', opts:['Does','Do','Is','Are'], a:0, correct:'Does'},
+    {q:'___ we need a ticket?', opts:['Do','Does','Is','Are'], a:0, correct:'Do'},
+    {q:'___ the shop open at 9?', opts:['Does','Do','Is','Are'], a:0, correct:'Does'},
+    {q:'___ dogs like water?', opts:['Do','Does','Is','Are'], a:0, correct:'Do'},
+    {q:'___ your brother play chess?', opts:['Does','Do','Is','Are'], a:0, correct:'Does'},
+    {q:'___ the museum close at 6?', opts:['Does','Do','Is','Are'], a:0, correct:'Does'},
+    {q:'___ they know the answer?', opts:['Do','Does','Is','Are'], a:0, correct:'Do'},
+    {q:'___ she read books often?', opts:['Does','Do','Is','Are'], a:0, correct:'Does'},
+    {q:'___ your parents cook on weekends?', opts:['Do','Does','Is','Are'], a:0, correct:'Do'},
+  ],
+  tobe: [
+    {q:'I ___ a student.', opts:['am','is','are','be'], a:0, correct:'am'},
+    {q:'She ___ a doctor.', opts:['is','am','are','be'], a:0, correct:'is'},
+    {q:'They ___ my friends.', opts:['are','am','is','be'], a:0, correct:'are'},
+    {q:'We ___ ready.', opts:['are','am','is','be'], a:0, correct:'are'},
+    {q:'He ___ tired.', opts:['is','am','are','be'], a:0, correct:'is'},
+    {q:'It ___ cold today.', opts:['is','am','are','be'], a:0, correct:'is'},
+    {q:'You ___ very kind.', opts:['are','am','is','be'], a:0, correct:'are'},
+    {q:'My parents ___ at home.', opts:['are','am','is','be'], a:0, correct:'are'},
+    {q:'The book ___ on the table.', opts:['is','am','are','be'], a:0, correct:'is'},
+    {q:'I ___ not sure.', opts:['am','is','are','be'], a:0, correct:'am'},
+    {q:'This ___ my favorite song.', opts:['is','am','are','be'], a:0, correct:'is'},
+    {q:'Those ___ my shoes.', opts:['are','am','is','be'], a:0, correct:'are'},
+    {q:'My sister ___ 20 years old.', opts:['is','am','are','be'], a:0, correct:'is'},
+    {q:'We ___ from Iraq.', opts:['are','am','is','be'], a:0, correct:'are'},
+    {q:'The children ___ happy.', opts:['are','am','is','be'], a:0, correct:'are'},
+  ],
+};
+
+const typeLabel = {affirm:'Affirmative ✅', neg:'Negative ❌', ques:'Question ❓', tobe:'To Be 🔤'};
+const typeClass = {affirm:'affirm', neg:'neg', ques:'ques', tobe:'tobe'};
+const typeExplain = {
+  affirm: "Add -s or -es to the verb when the subject is he, she, or it in the Simple Present.",
+  neg: "Use \"doesn't\" + base verb with he/she/it, and \"don't\" + base verb with I/you/we/they.",
+  ques: "Start Yes/No questions with \"Does\" for he/she/it, or \"Do\" for I/you/we/they, then the base verb.",
+  tobe: "Use \"am\" with I, \"is\" with he/she/it (singular), and \"are\" with you/we/they (plural).",
+};
+
+function shuffleArray(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function buildQuizSet(){
+  // Merge every category into one big pool, then draw 30 fully mixed
+  // random questions (no fixed quota per category, and category is never
+  // shown to the student — only used internally for the mistake explanation).
+  const categories = ['affirm','neg','ques','tobe'];
+  let flatPool = [];
+  categories.forEach(cat=>{
+    pools[cat].forEach(item=> flatPool.push({...item, type:cat}));
+  });
+  const picked = shuffleArray(flatPool).slice(0,30);
+  const all = picked.map(item=>{
+    const idxs = shuffleArray([0,1,2,3]);
+    const opts = idxs.map(i=>item.opts[i]);
+    const correctIdx = idxs.indexOf(item.a);
+    return {type:item.type, q:item.q, opts, a:correctIdx, correct:item.correct};
+  });
+  return shuffleArray(all);
+}
+
+let state = {
+  name:'', qList:[], current:0, score:0, startTime:0, timerInterval:null, elapsedSec:0, mistakes:[]
+};
+
+const $ = id => document.getElementById(id);
+const startScreen = $('startScreen'), quizScreen = $('quizScreen'), resultScreen = $('resultScreen'),
+      lbScreen = $('lbScreen'), reviewScreen = $('reviewScreen');
+const nameInput = $('nameInput'), startBtn = $('startBtn');
+
+nameInput.addEventListener('input', ()=>{ startBtn.disabled = nameInput.value.trim().length === 0; });
+nameInput.addEventListener('keydown', e=>{ if(e.key==='Enter' && !startBtn.disabled) startQuiz(); });
+startBtn.addEventListener('click', startQuiz);
+$('retryBtn').addEventListener('click', startQuiz);
+$('backHomeBtn').addEventListener('click', ()=>{ showScreen('start'); loadLeaderboard('lbPreview', 5); });
+$('viewLbBtn').addEventListener('click', ()=>{ showScreen('lb'); loadLeaderboard('lbFull', 100); });
+$('reviewBtn').addEventListener('click', renderReview);
+$('backFromReviewBtn').addEventListener('click', ()=> showScreen('result'));
+
+function showScreen(name){
+  [startScreen, quizScreen, resultScreen, lbScreen, reviewScreen].forEach(s=>s.classList.add('hidden'));
+  ({start:startScreen, quiz:quizScreen, result:resultScreen, lb:lbScreen, review:reviewScreen})[name].classList.remove('hidden');
+}
+
+function startQuiz(){
+  if(nameInput.value.trim()) state.name = nameInput.value.trim().slice(0,24);
+  state.qList = buildQuizSet();
+  state.current = 0;
+  state.score = 0;
+  state.mistakes = [];
+  state.elapsedSec = 0;
+  state.startTime = Date.now();
+  showScreen('quiz');
+  $('qName').textContent = state.name;
+  clearInterval(state.timerInterval);
+  state.timerInterval = setInterval(updateTimer, 250);
+  renderQuestion();
+}
+
+function updateTimer(){
+  state.elapsedSec = Math.floor((Date.now()-state.startTime)/1000);
+  const m = String(Math.floor(state.elapsedSec/60)).padStart(2,'0');
+  const s = String(state.elapsedSec%60).padStart(2,'0');
+  $('timer').textContent = `${m}:${s}`;
+}
+
+function renderQuestion(){
+  const item = state.qList[state.current];
+  $('progressFill').style.width = `${(state.current/30)*100}%`;
+  $('scoreLive').textContent = state.score;
+  $('questionText').textContent = item.q;
+  const wrap = $('optionsWrap');
+  wrap.innerHTML='';
+  item.opts.forEach((opt, i)=>{
+    const btn = document.createElement('button');
+    btn.className='opt';
+    btn.textContent = opt;
+    btn.addEventListener('click', ()=>selectOption(i));
+    wrap.appendChild(btn);
+  });
+}
+
+function selectOption(i){
+  const item = state.qList[state.current];
+  const wrap = $('optionsWrap');
+  const btns = wrap.querySelectorAll('.opt');
+  btns.forEach(b=>b.classList.add('disabled'));
+  btns[item.a].classList.add('correct');
+  const isCorrect = i === item.a;
+  if(!isCorrect){
+    btns[i].classList.add('wrong');
+    state.mistakes.push({
+      q: item.q,
+      yourAnswer: item.opts[i],
+      correctAnswer: item.correct,
+      explanation: typeExplain[item.type],
+    });
+  } else {
+    state.score++;
+  }
+  $('scoreLive').textContent = state.score;
+  setTimeout(()=>{
+    if(state.current < 29){
+      state.current++;
+      renderQuestion();
+    } else {
+      finishQuiz();
+    }
+  }, 550);
+}
+
+async function finishQuiz(){
+  clearInterval(state.timerInterval);
+  $('progressFill').style.width = '100%';
+  const timeSec = state.elapsedSec;
+  await saveResult(state.name, state.score, timeSec);
+  const m = String(Math.floor(timeSec/60)).padStart(2,'0');
+  const s = String(timeSec%60).padStart(2,'0');
+  $('resultScore').textContent = `${state.score}/30`;
+  $('resName').textContent = state.name;
+  $('resTime').textContent = `${m}:${s}`;
+  const rank = await getRank(state.name, state.score, timeSec);
+  $('resRank').textContent = rank ? `#${rank}` : '—';
+  $('reviewBtn').classList.toggle('hidden', state.mistakes.length===0);
+  showScreen('result');
+}
+
+function renderReview(){
+  const list = $('reviewList');
+  list.innerHTML = '';
+  if(state.mistakes.length===0){
+    list.innerHTML = '<div class="empty">Perfect score — no mistakes! 🎉</div>';
+  } else {
+    state.mistakes.forEach(m=>{
+      const card = document.createElement('div');
+      card.className = 'review-card';
+      card.innerHTML = `
+        <p class="review-q">${escapeHtml(m.q)}</p>
+        <div class="review-line bad">✗ Your answer: ${escapeHtml(m.yourAnswer)}</div>
+        <div class="review-line good">✓ Correct answer: ${escapeHtml(m.correctAnswer)}</div>
+        <p class="review-explain">${escapeHtml(m.explanation)}</p>
+      `;
+      list.appendChild(card);
+    });
+  }
+  showScreen('review');
+}
+
+async function getEntries(){
+  try{
+    const snapshot = await db.ref('leaderboard').once('value');
+    const data = snapshot.val();
+    return data ? Object.values(data) : [];
+  }catch(e){ console.error('firebase read error', e); return []; }
+}
+
+async function saveResult(name, score, timeSec){
+  try{
+    await db.ref('leaderboard').push({name, score, timeSec, date: Date.now()});
+  }catch(e){ console.error('firebase save error', e); }
+}
+
+function sortEntries(entries){
+  return [...entries].sort((a,b)=> b.score - a.score || a.timeSec - b.timeSec);
+}
+
+async function getRank(name, score, timeSec){
+  const entries = await getEntries();
+  const sorted = sortEntries(entries);
+  const idx = sorted.findIndex(e=> e.name===name && e.score===score && e.timeSec===timeSec);
+  return idx === -1 ? null : idx+1;
+}
+
+async function loadLeaderboard(targetId, limit){
+  const el = $(targetId);
+  el.innerHTML = '<div class="empty">Loading...</div>';
+  const entries = await getEntries();
+  if(entries.length===0){
+    el.innerHTML = '<div class="empty">No results yet — be the first to take the quiz! 🚀</div>';
+    return;
+  }
+  const sorted = sortEntries(entries).slice(0, limit);
+  el.innerHTML = '';
+  sorted.forEach((e, i)=>{
+    const row = document.createElement('div');
+    const rankCls = i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    const m = String(Math.floor(e.timeSec/60)).padStart(2,'0');
+    const s = String(e.timeSec%60).padStart(2,'0');
+    row.className = 'lb-row' + (e.name===state.name && e.score===state.score && e.timeSec===state.elapsedSec ? ' me':'');
+    row.innerHTML = `
+      <span class="lb-rank ${rankCls}">${i+1}</span>
+      <span class="lb-name">${escapeHtml(e.name)}</span>
+      <span class="lb-score">${e.score}/30</span>
+      <span class="lb-time mono">${m}:${s}</span>
+    `;
+    el.appendChild(row);
+  });
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+loadLeaderboard('lbPreview', 5);
+</script>
+</body>
+</html>
